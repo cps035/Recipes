@@ -253,20 +253,6 @@
         font-size: 0.95rem;
       }
 
-      /* ---------- Composition bar ---------- */
-      .composition { margin-bottom: 1.25rem; }
-      .bar {
-        display: flex;
-        height: 1.1rem;
-        border-radius: 999px;
-        overflow: hidden;
-        border: 1px solid var(--line);
-      }
-      .bar span { display: block; height: 100%; transition: width 0.25s ease; }
-      .bar span:nth-child(1) { background: var(--c-1); }
-      .bar span:nth-child(2) { background: var(--c-2); }
-      .bar span:nth-child(3) { background: var(--c-3); }
-      .bar span:nth-child(4) { background: var(--c-4); }
       /* ---------- Cards ---------- */
       .card {
         background: var(--surface);
@@ -471,7 +457,7 @@
       }
       .ingredient:first-of-type { border-top: 0; padding-top: 0.15rem; }
       .ingredient:last-of-type { padding-bottom: 0.15rem; }
-      /* 食材圖案：底色與上方組成條同色系，圖案本身代表食材 */
+      /* 食材圖案：底色依食材配色，圖案本身代表食材 */
       .ing-icon {
         flex: none;
         width: 2.85rem;
@@ -486,7 +472,7 @@
         height: 2.4rem;
         display: block;
       }
-      /* 底色跟著食材本身走（不跟排序），與組成條同色 */
+      /* 底色跟著食材本身走（不跟排序） */
       .ing-icon.c1 { background: color-mix(in srgb, var(--c-1) 18%, var(--surface)); }
       .ing-icon.c2 { background: color-mix(in srgb, var(--c-2) 32%, var(--surface)); }
       .ing-icon.c3 { background: color-mix(in srgb, var(--c-3) 32%, var(--surface)); }
@@ -667,10 +653,6 @@
         <h1 id="recipe-title">豆花</h1>
         <p id="recipe-intro">改任一種材料的量，其他會立刻依原比例換算；也可以直接輸入想做的總量。</p>
       </header>
-
-      <div class="composition" aria-hidden="true">
-        <div class="bar" id="bar"></div>
-      </div>
 
       <section class="card" aria-labelledby="target-title">
         <h2 id="target-title">總量</h2>
@@ -878,7 +860,6 @@
         var toastEl = document.getElementById("toast");
         var titleEl = document.getElementById("recipe-title");
         var introEl = document.getElementById("recipe-intro");
-        var barEl = document.getElementById("bar");
         var targetTitleEl = document.getElementById("target-title");
         var totalUnitEl = document.getElementById("total-unit");
         var stepsCardEl = document.getElementById("steps-card");
@@ -889,7 +870,6 @@
         var tabs = Array.prototype.slice.call(document.querySelectorAll("[data-recipe-btn]"));
         var inputs = {}; // id -> input element（切換食譜時重建）
         var fields = {}; // id -> .field wrapper
-        var barSegs = []; // 組成條各段（切換食譜時重建，render 時更新寬度）
         var sugarRatioEl = null; // 細砂糖比例顯示（豆花為 null）
         var sugarMinusBtn = null;
         var sugarPlusBtn = null;
@@ -1155,18 +1135,6 @@
           });
         }
 
-        function buildBar() {
-          var r = recipe();
-          barEl.innerHTML = "";
-          barSegs = [];
-          r.ingredients.forEach(function (ing) {
-            var seg = document.createElement("span");
-            seg.style.background = "var(--c-" + ing.color + ")";
-            barEl.appendChild(seg);
-            barSegs.push(seg);
-          });
-        }
-
         // 目前倍率下的總重：圓類依目前糖比例反推（非糖材料不變），豆花照原比例
         function currentTotal(factor) {
           var r = recipe();
@@ -1205,13 +1173,9 @@
           var amounts = currentAmounts();
           var factor = getFactor();
           var total = currentTotal(factor);
-          recipe().ingredients.forEach(function (ing, index) {
+          recipe().ingredients.forEach(function (ing) {
             if (ing.id !== exceptId) inputs[ing.id].value = fmt(amounts[ing.id]);
             fitInput(inputs[ing.id], 1.3);
-            if (barSegs[index]) {
-              barSegs[index].style.width =
-                total > 0 ? (amounts[ing.id] / total) * 100 + "%" : "0%";
-            }
           });
           if (exceptId !== "total") totalInput.value = fmt(total);
           fitInput(totalInput, 1.45);
@@ -1278,7 +1242,7 @@
           return li;
         }
 
-        // 切換食譜：更新標題、主題色、材料列、組成條、做法與註解
+        // 切換食譜：更新標題、主題色、材料列、做法與註解
         function applyRecipe() {
           var r = recipe();
           document.body.setAttribute("data-recipe", currentId);
@@ -1312,7 +1276,6 @@
           ]);
           makeNoteEl.hidden = !!r.hideBottomNote;
           buildRows();
-          buildBar();
           clearInvalid();
           setHint(r.hint, false);
           render(null);
