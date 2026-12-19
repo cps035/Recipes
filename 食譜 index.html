@@ -1,0 +1,1496 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>食譜 · 比例計算機</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f2eef7;
+        --surface: #ffffff;
+        --surface-2: #e9e1f4;
+        --ink: #2b2138;
+        --ink-soft: #6f6284;
+        --line: #ddd2ec;
+        --accent: #7c4dbd;
+        --accent-strong: #63379e;
+        --accent-ink: #ffffff;
+        --focus: #7c4dbd;
+        --danger: #b3261e;
+        --c-1: #8e6cc8;
+        --c-2: #d9c8f2;
+        --c-3: #b79ce0;
+        --c-4: #e8a13c;
+        --shadow: 0 10px 30px rgba(80, 52, 130, 0.1);
+      }
+      /* 地瓜圓：暖橘色系 */
+      body[data-recipe="sweet"] {
+        --bg: #faf2e7;
+        --surface: #fffdf9;
+        --surface-2: #f4e3cb;
+        --ink: #38251a;
+        --ink-soft: #7d6757;
+        --line: #ead3b4;
+        --accent: #b85c14;
+        --accent-strong: #934a0e;
+        --accent-ink: #ffffff;
+        --focus: #b85c14;
+        --c-1: #d9822b;
+        --c-2: #f0d7ae;
+        --c-3: #e5b877;
+        --c-4: #b04a5a;
+        --shadow: 0 10px 30px rgba(150, 90, 30, 0.12);
+      }
+      /* 紫地瓜圓：深紫色系 */
+      body[data-recipe="purple"] {
+        --bg: #f4eef9;
+        --surface: #ffffff;
+        --surface-2: #eadcf2;
+        --ink: #2e1a3a;
+        --ink-soft: #71598a;
+        --line: #dcc8ea;
+        --accent: #7b2d8b;
+        --accent-strong: #611f70;
+        --accent-ink: #ffffff;
+        --focus: #7b2d8b;
+        --c-1: #8e3a9e;
+        --c-2: #e2cdea;
+        --c-3: #bc8cc9;
+        --c-4: #e8a13c;
+        --shadow: 0 10px 30px rgba(100, 40, 130, 0.12);
+      }
+      /* 豆花：米白色系（豆漿米白＋焦糖棕） */
+      body[data-recipe="douhua"] {
+        --bg: #faf6ec;
+        --surface: #fffdf7;
+        --surface-2: #f3e9d2;
+        --ink: #3d2f1e;
+        --ink-soft: #7d6c55;
+        --line: #e6d9bd;
+        --accent: #8c5f24;
+        --accent-strong: #7a501d;
+        --accent-ink: #ffffff;
+        --focus: #8c5f24;
+        --c-1: #c9a86a;
+        --c-2: #7fb3d9;
+        --c-3: #e3d2a6;
+        --c-4: #d9a05b;
+        --shadow: 0 10px 30px rgba(140, 105, 55, 0.12);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #171120;
+          --surface: #241a33;
+          --surface-2: #2f2142;
+          --ink: #f0eaf8;
+          --ink-soft: #b3a4c9;
+          --line: #3d2c56;
+          --accent: #a87fe0;
+          --accent-strong: #bb96ec;
+          --accent-ink: #1d1229;
+          --focus: #bb96ec;
+          --danger: #ff9d94;
+          --c-1: #a87fe0;
+          --c-2: #5a4378;
+          --c-3: #7d5cae;
+          --c-4: #e8a13c;
+          --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+        body[data-recipe="sweet"] {
+          --bg: #201510;
+          --surface: #2e2016;
+          --surface-2: #3d2a1a;
+          --ink: #f7ead9;
+          --ink-soft: #c9ab8d;
+          --line: #543d27;
+          --accent: #e09543;
+          --accent-strong: #eda95e;
+          --accent-ink: #2a1808;
+          --focus: #eda95e;
+          --c-1: #e09543;
+          --c-2: #6b4c2a;
+          --c-3: #a06a33;
+          --c-4: #d9778a;
+          --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+        body[data-recipe="purple"] {
+          --bg: #1a0f24;
+          --surface: #2a1838;
+          --surface-2: #38204a;
+          --ink: #f2e8f8;
+          --ink-soft: #bda3d1;
+          --line: #4a2d63;
+          --accent: #c07fd6;
+          --accent-strong: #cf9ae0;
+          --accent-ink: #220f30;
+          --focus: #cf9ae0;
+          --c-1: #c07fd6;
+          --c-2: #5c3a70;
+          --c-3: #8a559e;
+          --c-4: #e8a13c;
+          --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+        body[data-recipe="douhua"] {
+          --bg: #1d1710;
+          --surface: #2a2116;
+          --surface-2: #382c1d;
+          --ink: #f5eedd;
+          --ink-soft: #c4b294;
+          --line: #4d3f2a;
+          --accent: #d9a95c;
+          --accent-strong: #e6bc76;
+          --accent-ink: #2a1e0e;
+          --focus: #e6bc76;
+          --c-1: #c9a86a;
+          --c-2: #6fa8cf;
+          --c-3: #8a7a52;
+          --c-4: #d9a05b;
+          --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+        line-height: 1.5;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        transition: background 0.25s ease, color 0.25s ease;
+      }
+      button, input { font: inherit; }
+      button { min-height: 2.75rem; cursor: pointer; }
+      input { min-height: 2.75rem; }
+
+      /* ---------- 文字斷句 ----------
+         中文沒有空格，瀏覽器預設可以在任一字之間換行，容易把詞拆開
+         （例如「放／入」「拇指厚／度」）。做法是把文章依詞彙切成
+         一小段一小段（JS 以 | 標記切點，渲染成 .nb），段內不換行、
+         只在段與段之間換行，任何手機寬度都不會拆詞。
+         line-break: strict 避免標點落在行首，text-wrap: pretty
+         讓最後一行不要只剩一兩個字（不支援的瀏覽器自動忽略）。 */
+      .nb { white-space: nowrap; }
+      .recipe-head p,
+      .hint,
+      .steps li,
+      .make-note p,
+      .ingredient .note,
+      .toast {
+        line-break: strict;
+        text-wrap: pretty;
+        overflow-wrap: break-word;
+      }
+      /* 短標籤整體不換行 */
+      .recipe-head h1,
+      .card h2,
+      .factor-box .factor-label,
+      .chip,
+      .ingredient .name,
+      .field .unit,
+      .btn-copy,
+      .btn-reset {
+        white-space: nowrap;
+      }
+
+      main {
+        max-width: 36rem;
+        margin: 0 auto;
+        padding: 1.5rem 1rem 2.5rem;
+      }
+
+      /* ---------- Recipe selector ---------- */
+      .recipe-tabs {
+        display: flex;
+        gap: 0.3rem;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 0.3rem;
+        margin-bottom: 1.4rem;
+        box-shadow: var(--shadow);
+      }
+      .recipe-tab {
+        flex: 1 1 0;
+        min-width: 0;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--ink-soft);
+        font-weight: 700;
+        font-size: 0.95rem;
+        padding: 0.55rem 0.15rem;
+        white-space: nowrap;
+        transition: background 0.15s ease, color 0.15s ease;
+      }
+      .recipe-tab[aria-pressed="true"] {
+        background: var(--accent);
+        color: var(--accent-ink);
+      }
+
+      /* ---------- Header ---------- */
+      .recipe-head { margin-bottom: 1.25rem; }
+      .recipe-head h1 {
+        margin: 0;
+        font-size: 2.4rem;
+        font-weight: 900;
+        letter-spacing: 0.04em;
+        line-height: 1.15;
+      }
+      .recipe-head p {
+        margin: 0.35rem 0 0;
+        color: var(--ink-soft);
+        font-size: 0.95rem;
+      }
+
+      /* ---------- Composition bar ---------- */
+      .composition { margin-bottom: 1.25rem; }
+      .bar {
+        display: flex;
+        height: 1.1rem;
+        border-radius: 999px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+      }
+      .bar span { display: block; height: 100%; transition: width 0.25s ease; }
+      .bar span:nth-child(1) { background: var(--c-1); }
+      .bar span:nth-child(2) { background: var(--c-2); }
+      .bar span:nth-child(3) { background: var(--c-3); }
+      .bar span:nth-child(4) { background: var(--c-4); }
+      /* ---------- Cards ---------- */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 1.1rem;
+        box-shadow: var(--shadow);
+        padding: 1.1rem 1.1rem 1.2rem;
+        margin-bottom: 1rem;
+      }
+      .card h2 {
+        margin: 0 0 0.8rem;
+        font-size: 1.02rem;
+        font-weight: 700;
+      }
+      .card[hidden] { display: none; }
+
+      /* ---------- Steps ---------- */
+      .steps {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        counter-reset: step;
+      }
+      .steps li {
+        counter-increment: step;
+        position: relative;
+        padding: 0.5rem 0 0.5rem 2.7rem;
+        font-size: 0.98rem;
+      }
+      .steps li + li { border-top: 1px solid var(--line); }
+      .steps li::before {
+        content: counter(step);
+        position: absolute;
+        left: 0;
+        top: 0.42rem;
+        width: 1.85rem;
+        height: 1.85rem;
+        border-radius: 50%;
+        background: var(--surface-2);
+        color: var(--accent-strong);
+        font-weight: 700;
+        font-size: 0.92rem;
+        display: grid;
+        place-items: center;
+      }
+      /* 步驟之間的提醒（不佔步驟編號），關鍵字以紅字標示 */
+      .steps li.step-alert {
+        counter-increment: none;
+        margin: 0.45rem 0;
+        padding: 0.65rem 0.85rem 0.65rem 3.2rem;
+        border-top: 0;
+        border-radius: 0.85rem;
+        background: color-mix(in srgb, var(--danger) 8%, var(--surface));
+        font-weight: 700;
+      }
+      .steps li.step-alert::before {
+        content: "!";
+        left: 0.65rem;
+        top: 50%;
+        transform: translateY(-50%);
+        background: var(--danger);
+        color: var(--surface);
+        font-weight: 900;
+      }
+      .steps li.step-alert + li { border-top: 0; }
+      /* 步驟之間的製作註解（不佔步驟編號） */
+      .steps li.step-note {
+        counter-increment: none;
+        margin: 0.45rem 0;
+        padding: 0.65rem 0.85rem;
+        border-top: 0;
+        border-radius: 0.85rem;
+        background: var(--surface-2);
+        font-size: 0.92rem;
+      }
+      .steps li.step-note::before { content: none; }
+      .steps li.step-note strong {
+        color: var(--accent-strong);
+        font-weight: 700;
+      }
+      .steps li.step-note + li { border-top: 0; }
+      /* 單一步驟底下的小註 */
+      .steps .step-sub {
+        display: block;
+        margin-top: 0.25rem;
+        color: var(--ink-soft);
+        font-size: 0.9rem;
+      }
+      .hl-red {
+        color: var(--danger);
+        font-weight: 900;
+        white-space: nowrap;
+      }
+
+      /* ---------- Target total ---------- */
+      .target-row {
+        display: flex;
+        align-items: stretch;
+        gap: 0.75rem;
+      }
+      .field {
+        flex: 1 1 0;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+        background: var(--surface-2);
+        border: 2px solid transparent;
+        border-radius: 0.8rem;
+        padding: 0 0.8rem;
+        transition: border-color 0.15s ease;
+      }
+      .field:focus-within { border-color: var(--focus); }
+      .field.invalid { border-color: var(--danger); }
+      .field input {
+        flex: 1 1 0;
+        width: 100%;
+        min-width: 0;
+        border: 0;
+        background: transparent;
+        color: var(--ink);
+        font-size: 1.45rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+        padding: 0.55rem 0;
+        outline: none;
+        -moz-appearance: textfield;
+        appearance: textfield;
+      }
+      .field input::-webkit-outer-spin-button,
+      .field input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+      .field .unit {
+        flex: none;
+        color: var(--ink-soft);
+        font-weight: 500;
+        font-size: 0.95rem;
+      }
+      .factor-box {
+        flex: none;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        min-width: 5.2rem;
+        border: 1px dashed var(--line);
+        border-radius: 0.8rem;
+        padding: 0.3rem 0.5rem;
+      }
+      .factor-box .factor-value {
+        font-size: 1.25rem;
+        font-weight: 900;
+        font-variant-numeric: tabular-nums;
+        color: var(--accent-strong);
+        line-height: 1.2;
+      }
+      .factor-box .factor-label {
+        font-size: 0.75rem;
+        color: var(--ink-soft);
+      }
+      .hint {
+        margin: 0.55rem 0 0;
+        font-size: 0.85rem;
+        color: var(--ink-soft);
+      }
+      .hint.error { color: var(--danger); font-weight: 500; }
+
+      .quick-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 0.9rem;
+      }
+      .chip {
+        flex: 1 1 auto;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        color: var(--ink);
+        border-radius: 999px;
+        padding: 0.45rem 0.9rem;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      }
+      .chip[aria-pressed="true"] {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--accent-ink);
+        font-weight: 700;
+      }
+
+      /* ---------- Ingredients ---------- */
+      .ingredient {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        padding: 0.85rem 0;
+        border-top: 1px solid var(--line);
+      }
+      .ingredient:first-of-type { border-top: 0; padding-top: 0.15rem; }
+      .ingredient:last-of-type { padding-bottom: 0.15rem; }
+      /* 食材圖案：底色與上方組成條同色系，圖案本身代表食材 */
+      .ing-icon {
+        flex: none;
+        width: 2.85rem;
+        height: 2.85rem;
+        border-radius: 0.9rem;
+        background: var(--surface-2);
+        display: grid;
+        place-items: center;
+      }
+      .ing-icon svg {
+        width: 2.4rem;
+        height: 2.4rem;
+        display: block;
+      }
+      /* 底色跟著食材本身走（不跟排序），與組成條同色 */
+      .ing-icon.c1 { background: color-mix(in srgb, var(--c-1) 18%, var(--surface)); }
+      .ing-icon.c2 { background: color-mix(in srgb, var(--c-2) 32%, var(--surface)); }
+      .ing-icon.c3 { background: color-mix(in srgb, var(--c-3) 32%, var(--surface)); }
+      .ing-icon.c4 { background: color-mix(in srgb, var(--c-4) 20%, var(--surface)); }
+      .ingredient .meta { flex: 1; min-width: 0; }
+      .ingredient .name {
+        font-weight: 700;
+        font-size: 1.05rem;
+        line-height: 1.3;
+      }
+      .ingredient .note {
+        font-size: 0.82rem;
+        color: var(--ink-soft);
+        line-height: 1.35;
+      }
+      .ingredient .note:empty { display: none; }
+      /* 寬度要容得下豆花豆漿這類四位數＋小數＋cc，避免數字被切掉 */
+      .ingredient .field { flex: 0 1 8.8rem; width: 8.8rem; padding: 0 0.65rem; }
+      .ingredient .field input { font-size: 1.3rem; letter-spacing: -0.01em; }
+
+      /* 細砂糖比例調整器：整列換到糖的正下方，靠左對齊（不置中、不縮排） */
+      .ingredient.has-adjust { flex-wrap: wrap; }
+      .sugar-adjust {
+        flex: 1 1 100%;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 0.6rem;
+        margin-top: 0.6rem;
+      }
+      .sugar-adjust-label {
+        font-size: 0.85rem;
+        color: var(--ink-soft);
+        white-space: nowrap;
+      }
+      .stepper {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.15rem;
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 0.15rem;
+      }
+      .stepper-btn {
+        flex: none;
+        width: 2.2rem;
+        height: 2.2rem;
+        min-height: 2.2rem;
+        border: 0;
+        border-radius: 999px;
+        background: var(--surface);
+        color: var(--accent-strong);
+        font-size: 1.15rem;
+        font-weight: 900;
+        line-height: 1;
+        display: grid;
+        place-items: center;
+        padding: 0;
+        transition: background 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+      }
+      .stepper-btn:active:not(:disabled) {
+        background: var(--accent);
+        color: var(--accent-ink);
+      }
+      .stepper-btn:disabled { opacity: 0.35; cursor: default; }
+      .stepper-btn:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+      }
+      .sugar-ratio {
+        min-width: 3.4rem;
+        text-align: center;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      /* ---------- Making note ---------- */
+      .make-note {
+        display: flex;
+        gap: 0.75rem;
+        align-items: flex-start;
+        background: var(--surface-2);
+        border-radius: 1.1rem;
+        padding: 1rem 1.1rem;
+        margin-bottom: 1rem;
+      }
+      .make-note svg {
+        flex: none;
+        width: 1.35rem;
+        height: 1.35rem;
+        margin-top: 0.15rem;
+        color: var(--accent-strong);
+      }
+      .make-note[hidden] { display: none; }
+      .make-note p { margin: 0; font-size: 0.95rem; }
+      .make-note strong { font-weight: 700; }
+
+      /* ---------- Actions ---------- */
+      .actions {
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+        margin-top: 1.25rem;
+      }
+      .btn-copy {
+        border: 0;
+        border-radius: 0.9rem;
+        background: var(--accent);
+        color: var(--accent-ink);
+        font-size: 1.05rem;
+        font-weight: 700;
+        padding: 0.85rem 1rem;
+        transition: background 0.15s ease, transform 0.05s ease;
+      }
+      .btn-copy:active { transform: scale(0.99); }
+      .btn-reset {
+        border: 1px solid var(--line);
+        border-radius: 0.9rem;
+        background: transparent;
+        color: var(--ink-soft);
+        font-weight: 500;
+        padding: 0.7rem 1rem;
+      }
+
+      /* ---------- Toast ---------- */
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: calc(1.25rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        transform: translate(-50%, 1rem);
+        background: var(--ink);
+        color: var(--bg);
+        font-weight: 500;
+        padding: 0.65rem 1.2rem;
+        border-radius: 999px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease, transform 0.2s ease;
+        z-index: 10;
+        max-width: calc(100vw - 2rem);
+        text-align: center;
+      }
+      .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+      @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; }
+      }
+      @media (max-width: 380px) {
+        .ingredient { gap: 0.55rem; }
+        .ing-icon { width: 2.5rem; height: 2.5rem; border-radius: 0.75rem; }
+        .ing-icon svg { width: 2.1rem; height: 2.1rem; }
+        .ingredient .name { font-size: 1rem; }
+        .ingredient .field { width: 8.3rem; }
+        .factor-box { min-width: 4.4rem; }
+        .recipe-tab { font-size: 0.92rem; }
+      }
+      @media (max-width: 340px) {
+        .card { padding: 1rem 0.85rem 1.1rem; }
+        .ing-icon { width: 2.2rem; height: 2.2rem; }
+        .ing-icon svg { width: 1.85rem; height: 1.85rem; }
+        .ingredient .name { font-size: 0.95rem; }
+        .ingredient .field { width: 7.7rem; padding: 0 0.55rem; }
+      }
+    </style>
+  </head>
+  <body data-recipe="douhua">
+    <main>
+      <nav class="recipe-tabs" aria-label="選擇食譜">
+        <button type="button" class="recipe-tab" data-recipe-btn="douhua" aria-pressed="true">豆花</button>
+        <button type="button" class="recipe-tab" data-recipe-btn="taro" aria-pressed="false">芋圓</button>
+        <button type="button" class="recipe-tab" data-recipe-btn="sweet" aria-pressed="false">地瓜圓</button>
+        <button type="button" class="recipe-tab" data-recipe-btn="purple" aria-pressed="false">紫地瓜圓</button>
+      </nav>
+
+      <header class="recipe-head">
+        <h1 id="recipe-title">豆花</h1>
+        <p id="recipe-intro">改任一種材料的量，其他會立刻依原比例換算；也可以直接輸入想做的總量。</p>
+      </header>
+
+      <div class="composition" aria-hidden="true">
+        <div class="bar" id="bar"></div>
+      </div>
+
+      <section class="card" aria-labelledby="target-title">
+        <h2 id="target-title">總量</h2>
+        <div class="target-row">
+          <div class="field" id="field-total">
+            <input
+              id="input-total"
+              type="number"
+              inputmode="decimal"
+              min="0"
+              step="any"
+              aria-label="總量"
+            />
+            <span class="unit" id="total-unit"></span>
+          </div>
+          <div class="factor-box">
+            <span class="factor-value" id="factor-value">1.00×</span>
+            <span class="factor-label">基準倍率</span>
+          </div>
+        </div>
+        <p class="hint" id="hint">輸入總量後，三種材料會自動反推。</p>
+        <div class="quick-row" role="group" aria-label="快速倍率">
+          <button type="button" class="chip" data-factor="0.5" aria-pressed="false">½ 倍</button>
+          <button type="button" class="chip" data-factor="1" aria-pressed="true">基準 1 倍</button>
+          <button type="button" class="chip" data-factor="2" aria-pressed="false">2 倍</button>
+          <button type="button" class="chip" data-factor="3" aria-pressed="false">3 倍</button>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="ingredients-title">
+        <h2 id="ingredients-title">材料</h2>
+        <div id="ingredient-list"></div>
+      </section>
+
+      <section class="card" id="steps-card" aria-labelledby="steps-title" hidden>
+        <h2 id="steps-title">做法</h2>
+        <ol class="steps" id="steps-list"></ol>
+      </section>
+
+      <div class="make-note" id="make-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3.5c2.8 3.6 5.5 7 5.5 10.2a5.5 5.5 0 1 1-11 0C6.5 10.5 9.2 7.1 12 3.5z" />
+        </svg>
+        <p id="make-note-text"><strong>注意：</strong>容器不可有油，會影響成型。</p>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn-copy" id="btn-copy">一鍵複製目前配方</button>
+        <button type="button" class="btn-reset" id="btn-reset">回到基準配方</button>
+      </div>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        // 三種圓類共用邏輯：細砂糖佔全部重量（包含糖本身），基準 8%，
+        // 烹調者可用糖下方的調整器以 0.5% 為單位增減（0%–30%）。
+        // 總重 = 非糖材料合計 / (1 - 糖比例)，糖 = 總重 * 糖比例；
+        // 調整比例時主食材與兩種粉不變，只重算糖克數與總重量。
+        var SUGAR_DEFAULT_PERCENT = 8;
+        var SUGAR_STEP_PERCENT = 0.5;
+        var SUGAR_MIN_PERCENT = 0;
+        var SUGAR_MAX_PERCENT = 30;
+        // 文字中的 | 是允許換行的切點（依詞彙切段，見 CSS .nb 說明）；
+        // 顯示時切成不拆詞的小段，複製成純文字時會移除
+        var ROUND_INTRO = "改任一種|材料的|克數，|其他會|立刻依|目前比例|換算；|也可以|直接|輸入|想做的|總重量。";
+        var ROUND_HINT = "輸入|總重量後，|四種材料|會自動|反推。";
+        var ROUND_NOTE_LABEL = "註：";
+        var ROUND_NOTE_BODY = "如果|製作過程|粉團變乾，|可以|加一點|熱水|到粉團，|繼續|揉勻。";
+
+        function buildRoundRecipe(id, cfg) {
+          var nonSugar = cfg.main + cfg.potato + cfg.tapioca;
+          var total = nonSugar / (1 - SUGAR_DEFAULT_PERCENT / 100);
+          return {
+            title: cfg.title,
+            intro: ROUND_INTRO,
+            hint: ROUND_HINT,
+            totalLabel: "總重量",
+            totalUnit: "g",
+            isRound: true,
+            // 1 倍的非糖材料合計；目前總重與糖量依目前糖比例即時計算
+            nonSugar: nonSugar,
+            total: total,
+            noteLabel: ROUND_NOTE_LABEL,
+            noteBody: ROUND_NOTE_BODY,
+            // 原製作註解放在步驟 4 與 5 之間，不再另外顯示在下方
+            hideBottomNote: true,
+            steps: [
+              "將" + cfg.mainName + "|去皮，|以滾刀|扒塊|不規則型，|放入|電鍋|蒸約| 20 分鐘。",
+              "將太白粉|及|樹薯地瓜粉|混合。",
+              "趁熱|混入|細砂糖|壓成泥。",
+              "分次|拌入|混合粉|繼續|揉勻。",
+              { note: true, label: ROUND_NOTE_LABEL, body: ROUND_NOTE_BODY },
+              {
+                parts: [
+                  { t: "塑型", bold: true },
+                  { t: "。可先|揉成|長條狀，|切段約|拇指厚度|即可。" }
+                ],
+                sub: "註：可灑些|太白粉|避免|沾黏。"
+              },
+              "可分裝|冷凍保存，|日後|直接|放入|鍋中，|中小火|煮熟|即可|享用。"
+            ],
+            ingredients: [
+              { id: "main", name: cfg.mainName, base: cfg.main, unit: "g", icon: id, color: 1 },
+              { id: "potato", name: "太白粉", base: cfg.potato, unit: "g", icon: "potato", color: 2 },
+              { id: "tapioca", name: "樹薯地瓜粉", base: cfg.tapioca, unit: "g", icon: "tapioca", color: 3 },
+              { id: "sugar", name: "細砂糖", base: total * (SUGAR_DEFAULT_PERCENT / 100), unit: "g", icon: "sugar", color: 4 }
+            ]
+          };
+        }
+
+        // 圓類基準 1 倍以主原料 100 g 呈現，其他材料依原配方比例換算：
+        // 芋圓原配方（主原料 170 g）：太白粉 16 g、樹薯地瓜粉 34 g
+        // 地瓜圓原配方（主原料 170 g）：粉共 85 g，太白粉 : 樹薯地瓜粉 = 1 : 2
+        // 紫地瓜圓原配方（主原料 170 g）：粉共 50 g，太白粉 : 樹薯地瓜粉 = 1 : 2
+        // 豆花基準 1 倍照原配方：一心豆花粉 80 g、冷開水 300 cc、豆漿 3000 cc
+        var RECIPES = {
+          taro: buildRoundRecipe("taro", {
+            title: "芋圓",
+            mainName: "芋頭",
+            main: 100,
+            potato: (16 * 100) / 170,
+            tapioca: (34 * 100) / 170
+          }),
+          sweet: buildRoundRecipe("sweet", {
+            title: "地瓜圓",
+            mainName: "地瓜",
+            main: 100,
+            potato: (85 / 3) * (100 / 170),
+            tapioca: ((85 * 2) / 3) * (100 / 170)
+          }),
+          purple: buildRoundRecipe("purple", {
+            title: "紫地瓜圓",
+            mainName: "紫地瓜",
+            main: 100,
+            potato: (50 / 3) * (100 / 170),
+            tapioca: ((50 * 2) / 3) * (100 / 170)
+          }),
+          douhua: {
+            title: "豆花",
+            intro: "改任一種|材料的量，|其他會|立刻依|原比例|換算；|也可以|直接|輸入|想做的|總量。",
+            hint: "輸入|總量後，|三種材料|會自動|反推。",
+            totalLabel: "總量",
+            totalUnit: "",
+            total: 80 + 300 + 3000,
+            noteLabel: "注意：",
+            noteBody: "容器|不可有油，|會影響|成型。",
+            steps: [
+              "將豆漿|放入|電鍋|加熱|沸騰。",
+              "調和|粉漿水|（冷開水＋|豆花粉|混勻）。",
+              {
+                alert: true,
+                parts: [
+                  { t: "開始|沖入|豆漿前，|請確認|粉漿水" },
+                  { t: "勿沉澱", red: true },
+                  { t: "。" }
+                ]
+              },
+              {
+                parts: [
+                  { t: "把熱豆漿|沖入|粉漿水中" },
+                  { t: "不中斷", red: true },
+                  { t: "。" }
+                ]
+              },
+              "靜置|勿晃動，|15–20 分鐘後|即可|享用。"
+            ],
+            ingredients: [
+              { id: "soymilk", name: "豆漿", base: 3000, unit: "cc", icon: "soymilk", color: 3 },
+              { id: "powder", name: "一心豆花粉", base: 80, unit: "g", icon: "powder", color: 1 },
+              { id: "water", name: "冷開水", base: 300, unit: "cc", icon: "water", color: 2 }
+            ]
+          }
+        };
+
+        var currentId = "douhua";
+        // 每種食譜各自記住目前倍率，切換回來時不重置
+        var factors = { taro: 1, sweet: 1, purple: 1, douhua: 1 };
+        // 三種圓類各自記住目前糖比例（%），切換回來時不重置；豆花沒有糖比例
+        var sugarPercents = {
+          taro: SUGAR_DEFAULT_PERCENT,
+          sweet: SUGAR_DEFAULT_PERCENT,
+          purple: SUGAR_DEFAULT_PERCENT
+        };
+
+        function recipe() { return RECIPES[currentId]; }
+        function getFactor() { return factors[currentId]; }
+        function setFactor(v) { factors[currentId] = v; }
+        function getSugarPercent() { return sugarPercents[currentId]; }
+        function setSugarPercent(v) {
+          sugarPercents[currentId] = Math.min(
+            SUGAR_MAX_PERCENT,
+            Math.max(SUGAR_MIN_PERCENT, v)
+          );
+        }
+
+        var listEl = document.getElementById("ingredient-list");
+        var totalInput = document.getElementById("input-total");
+        var totalField = document.getElementById("field-total");
+        var factorValueEl = document.getElementById("factor-value");
+        var hintEl = document.getElementById("hint");
+        var toastEl = document.getElementById("toast");
+        var titleEl = document.getElementById("recipe-title");
+        var introEl = document.getElementById("recipe-intro");
+        var barEl = document.getElementById("bar");
+        var targetTitleEl = document.getElementById("target-title");
+        var totalUnitEl = document.getElementById("total-unit");
+        var stepsCardEl = document.getElementById("steps-card");
+        var stepsListEl = document.getElementById("steps-list");
+        var noteTextEl = document.getElementById("make-note-text");
+        var makeNoteEl = document.getElementById("make-note");
+        var chips = Array.prototype.slice.call(document.querySelectorAll(".chip"));
+        var tabs = Array.prototype.slice.call(document.querySelectorAll("[data-recipe-btn]"));
+        var inputs = {}; // id -> input element（切換食譜時重建）
+        var fields = {}; // id -> .field wrapper
+        var barSegs = []; // 組成條各段（切換食譜時重建，render 時更新寬度）
+        var sugarRatioEl = null; // 細砂糖比例顯示（豆花為 null）
+        var sugarMinusBtn = null;
+        var sugarPlusBtn = null;
+
+        function fmt(n) {
+          return n.toFixed(1);
+        }
+        // 糖比例顯示：8%、8.5%、6%（整數不帶小數點）
+        function fmtPercent(p) {
+          var rounded = Math.round(p * 10) / 10;
+          return (rounded % 1 === 0 ? rounded.toFixed(0) : rounded.toFixed(1)) + "%";
+        }
+        // 數字變長時自動縮小字級，避免在輸入框裡被切掉看不完整
+        function fitInput(input, baseRem) {
+          var len = String(input.value).length;
+          var size = baseRem;
+          if (len >= 10) size = baseRem * 0.62;
+          else if (len === 9) size = baseRem * 0.7;
+          else if (len === 8) size = baseRem * 0.78;
+          else if (len === 7) size = baseRem * 0.88;
+          input.style.fontSize = size + "rem";
+        }
+        function ingredientById(id) {
+          var list = recipe().ingredients;
+          for (var i = 0; i < list.length; i++) {
+            if (list[i].id === id) return list[i];
+          }
+          return null;
+        }
+
+        // ---------- 斷句渲染 ----------
+        // 文字以 | 標記允許換行的切點（依詞彙切段）；每段包成不換行的
+        // .nb，段與段之間放 <wbr>，所以只會在詞與詞之間換行，不拆詞。
+        // 標點黏回前一段（句號不落行首），「註：」這類標籤黏住下一段。
+        function plainText(text) {
+          return String(text).replace(/\|/g, "");
+        }
+        function chunkTokens(parts) {
+          if (typeof parts === "string") parts = [{ t: parts }];
+          var tokens = [];
+          parts.forEach(function (part) {
+            part.t.split("|").forEach(function (segText) {
+              if (!segText) return;
+              var punct = segText.match(/^[，。；：、！？）」』…]+/);
+              if (punct && tokens.length) {
+                tokens[tokens.length - 1].push({
+                  text: punct[0], bold: part.bold, red: part.red
+                });
+                segText = segText.slice(punct[0].length);
+                if (!segText) return;
+              }
+              tokens.push([{ text: segText, bold: part.bold, red: part.red }]);
+            });
+          });
+          var merged = [];
+          tokens.forEach(function (token) {
+            var prev = merged[merged.length - 1];
+            var prevText = prev
+              ? prev.map(function (seg) { return seg.text; }).join("")
+              : "";
+            if (prev && /[：:（「『]$/.test(prevText)) {
+              merged[merged.length - 1] = prev.concat(token);
+            } else {
+              merged.push(token);
+            }
+          });
+          return merged;
+        }
+        function appendChunked(parent, parts) {
+          chunkTokens(parts).forEach(function (token, index) {
+            if (index > 0) parent.appendChild(document.createElement("wbr"));
+            var wrap = document.createElement("span");
+            wrap.className = "nb";
+            token.forEach(function (seg) {
+              if (seg.red) {
+                var red = document.createElement("span");
+                red.className = "hl-red";
+                red.textContent = seg.text;
+                wrap.appendChild(red);
+              } else if (seg.bold) {
+                var strong = document.createElement("strong");
+                strong.textContent = seg.text;
+                wrap.appendChild(strong);
+              } else {
+                wrap.appendChild(document.createTextNode(seg.text));
+              }
+            });
+            parent.appendChild(wrap);
+          });
+        }
+        function setChunked(el, parts) {
+          el.innerHTML = "";
+          appendChunked(el, parts);
+        }
+
+        // 食材圖案（手繪 SVG）：主原料依食譜切換；兩種粉以來源植物區分，
+        // 下方白粉堆提示是粉；糖用方糖。
+        var ICONS = {
+          // 芋頭：切面淺紫色帶紫色斑點
+          taro:
+            '<svg viewBox="0 0 48 48" aria-hidden="true">' +
+            '<path d="M25 10c.8-4 3.6-6.4 8-6.8-.4 4.2-3 7-7.2 7.6Z" fill="#5d9c59"/>' +
+            '<path d="M24 9c8 0 14 6.5 14 16S32 42 24 42 10 34.5 10 25 16 9 24 9Z" fill="#96755a"/>' +
+            '<path d="M13.5 17c1.8 1.6 1.8 4.2 0 5.8M34.5 17c-1.8 1.6-1.8 4.2 0 5.8" fill="none" stroke="#7d5f47" stroke-width="1.6" stroke-linecap="round"/>' +
+            '<ellipse cx="24" cy="25.5" rx="10.5" ry="13" fill="#eadcf7"/>' +
+            '<g fill="#9b7ed0"><circle cx="20" cy="18" r="1.3"/><circle cx="27.5" cy="21" r="1.1"/><circle cx="20.5" cy="27" r="1.2"/><circle cx="28" cy="30" r="1.3"/><circle cx="23.5" cy="34" r="1"/><circle cx="18" cy="32" r=".9"/><circle cx="30" cy="16.5" r=".9"/></g>' +
+            "</svg>",
+          // 地瓜：橘色長條、尖尾、綠葉
+          sweet:
+            '<svg viewBox="0 0 48 48" aria-hidden="true">' +
+            '<path d="M33 12c-.2-5 2.6-8.4 7.6-9.4.2 5-2.6 8.4-7 9.6Z" fill="#5d9c59"/>' +
+            '<path d="M9 37c-1.6 1.8-2.4 3.6-2.4 5.4" fill="none" stroke="#b85c14" stroke-width="2" stroke-linecap="round"/>' +
+            '<path d="M8 36C5 31 8 24 15 19l15-10c5-3.5 11-1 11 4.5C41 20 34 28 25 33c-7 4-14 6-17 3Z" fill="#d9822b"/>' +
+            '<path d="M15 27.5c4-5 10-10.2 16-13.2" fill="none" stroke="#f2b26b" stroke-width="3" stroke-linecap="round"/>' +
+            '<g fill="#a34d10"><circle cx="18" cy="30.5" r="1.1"/><circle cx="27" cy="22.5" r="1.1"/><circle cx="33.5" cy="16.5" r="1"/></g>' +
+            "</svg>",
+          // 紫地瓜：紫皮、切面淺紫
+          purple:
+            '<svg viewBox="0 0 48 48" aria-hidden="true">' +
+            '<path d="M9 37c-1.6 1.8-2.4 3.6-2.4 5.4" fill="none" stroke="#5c1f6b" stroke-width="2" stroke-linecap="round"/>' +
+            '<path d="M8 36C5 31 8 24 15 19l15-10c5-3.5 11-1 11 4.5C41 20 34 28 25 33c-7 4-14 6-17 3Z" fill="#7b2d8b"/>' +
+            '<path d="M15 27.5c3.4-4.2 8.2-8.6 13.2-11.6" fill="none" stroke="#a86bb8" stroke-width="3" stroke-linecap="round"/>' +
+            '<ellipse cx="36.8" cy="13.8" rx="4.4" ry="5.8" transform="rotate(38 36.8 13.8)" fill="#d9bfe8"/>' +
+            '<ellipse cx="36.8" cy="13.8" rx="2.4" ry="3.6" transform="rotate(38 36.8 13.8)" fill="#b57fc4"/>' +
+            '<g fill="#4e1a5c"><circle cx="18" cy="30.5" r="1.1"/><circle cx="26" cy="23" r="1.1"/></g>' +
+            "</svg>",
+          // 太白粉：馬鈴薯 + 白粉堆
+          potato:
+            '<svg viewBox="0 0 48 48" aria-hidden="true">' +
+            '<ellipse cx="20" cy="21" rx="13.5" ry="11" transform="rotate(-18 20 21)" fill="#d9b380"/>' +
+            '<path d="M11 15c2.5-2.6 6-4 9.5-3.8" fill="none" stroke="#eacf9f" stroke-width="3" stroke-linecap="round"/>' +
+            '<g fill="#b08a55"><circle cx="15" cy="20" r="1.2"/><circle cx="24" cy="16.5" r="1.1"/><circle cx="27" cy="24" r="1.2"/><circle cx="18" cy="27" r="1"/></g>' +
+            '<path d="M38 6l1.7 3.6L43.3 11.3l-3.6 1.7L38 16.6l-1.7-3.6-3.6-1.7 3.6-1.7Z" fill="#f2c14e"/>' +
+            '<path d="M13 43c1-6.2 6-10.4 12-10.4S36 36.8 37 43Z" fill="#ffffff" stroke="#d8d2c8" stroke-width="1.4"/>' +
+            '<path d="M19.5 37.5c1.4-1.6 3.2-2.5 5-2.6" fill="none" stroke="#e6e0d4" stroke-width="2" stroke-linecap="round"/>' +
+            "</svg>",
+          // 樹薯地瓜粉：樹薯根（褐皮、白切面、環紋）+ 白粉堆
+          tapioca:
+            '<svg viewBox="0 0 48 48" aria-hidden="true">' +
+            '<path d="M15 5c4-1 8 2 10 7l7 18c1.5 4.5-1 9-5.5 9.5S18 36 16.5 31L10 14C8.5 9.5 11 6 15 5Z" fill="#8a6844"/>' +
+            '<ellipse cx="16.5" cy="7.5" rx="5" ry="3.2" transform="rotate(18 16.5 7.5)" fill="#faf3e3" stroke="#d9c8a8" stroke-width="1.2"/>' +
+            '<path d="M13 16.5c4 2 8.5 2 12.5 0M16 25.5c4 2 8.5 2 12.5 0M19 33.5c3.5 1.8 7.5 1.8 11 0" fill="none" stroke="#6f5233" stroke-width="1.8" stroke-linecap="round"/>' +
+            '<path d="M5 43.5c1-5.8 5.5-9.5 11.5-9.5S27 37.7 28 43.5Z" fill="#ffffff" stroke="#d8d2c8" stroke-width="1.4"/>' +
+            '<path d="M11.5 38.5c1.3-1.5 3-2.3 4.7-2.4" fill="none" stroke="#e6e0d4" stroke-width="2" stroke-linecap="round"/>' +
+            "</svg>",
+          // 糖：方糖
+          sugar:
+            '<svg viewBox="0 0 48 48" aria-hidden="true">' +
+            '<g stroke="#b9c4d4" stroke-width="1.4" stroke-linejoin="round">' +
+            '<path d="M8 15l6-4.5h10L18 15Z" fill="#ffffff"/>' +
+            '<path d="M8 15h10v10H8Z" fill="#f1f4f8"/>' +
+            '<path d="M18 15l6-4.5v10L18 25Z" fill="#dbe3ee"/>' +
+            '<path d="M14 23l8-5.5h12L26 23Z" fill="#ffffff"/>' +
+            '<path d="M14 23h12v13H14Z" fill="#f1f4f8"/>' +
+            '<path d="M26 23l8-5.5v13L26 36Z" fill="#dbe3ee"/>' +
+            "</g>" +
+            '<path d="M39.5 5l1.5 3.2 3.2 1.5-3.2 1.5-1.5 3.2-1.5-3.2-3.2-1.5 3.2-1.5Z" fill="#f2c14e"/>' +
+            '<g fill="#c8d2e0"><circle cx="10" cy="40.5" r="1.4"/><circle cx="37" cy="39.5" r="1.4"/><circle cx="42" cy="43" r="1.1"/><circle cx="16" cy="42.5" r="1.1"/></g>' +
+            "</svg>",
+          // 一心豆花粉：粉包（黃豆標誌）+ 白粉堆
+          powder:
+            '<svg viewBox="0 0 48 48" aria-hidden="true">' +
+            '<rect x="15" y="6" width="21" height="34" rx="3" fill="#f6ead0" stroke="#c9a86a" stroke-width="1.6"/>' +
+            '<path d="M15 12.5h21" stroke="#c9a86a" stroke-width="1.6"/>' +
+            '<path d="M20 6v6.5M25.5 6v6.5M31 6v6.5" stroke="#c9a86a" stroke-width="1.3"/>' +
+            '<circle cx="25.5" cy="25" r="7.5" fill="#c9a86a"/>' +
+            '<ellipse cx="25.5" cy="25" rx="3.3" ry="4.5" transform="rotate(24 25.5 25)" fill="#fdf6e3"/>' +
+            '<path d="M24.2 21.7c1.7 1.9 1.7 4.7 0 6.6" fill="none" stroke="#d9c391" stroke-width="1.2" stroke-linecap="round"/>' +
+            '<path d="M6 44c1-5.2 5.2-8.4 10.5-8.4S25.8 38.8 27 44Z" fill="#ffffff" stroke="#d8d2c8" stroke-width="1.3"/>' +
+            "</svg>",
+          // 冷開水：一杯水加冰塊
+          water:
+            '<svg viewBox="0 0 48 48" aria-hidden="true">' +
+            '<path d="M13 9h22l-2.2 30.2a3 3 0 0 1-3 2.8H18.2a3 3 0 0 1-3-2.8Z" fill="#eaf4fb" stroke="#7fb3d9" stroke-width="1.6" stroke-linejoin="round"/>' +
+            '<path d="M14.6 19h18.8l-1.5 20.1a2.6 2.6 0 0 1-2.6 2.4H18.7a2.6 2.6 0 0 1-2.6-2.4Z" fill="#a9d2ee"/>' +
+            '<path d="M14.8 19c3-2.1 6.2 2.1 9.2 0s6.2 2.1 9.2 0" fill="none" stroke="#7fb3d9" stroke-width="1.8" stroke-linecap="round"/>' +
+            '<rect x="18" y="22" width="7.5" height="7.5" rx="2" transform="rotate(-12 21.8 25.8)" fill="#ffffff" opacity="0.9"/>' +
+            '<rect x="26.5" y="27" width="6" height="6" rx="1.6" transform="rotate(14 29.5 30)" fill="#ffffff" opacity="0.75"/>' +
+            '<g fill="#ffffff"><circle cx="20.5" cy="36" r="1.2"/><circle cx="27.5" cy="38.5" r="1"/></g>' +
+            "</svg>",
+          // 豆漿：瓶裝豆漿（黃豆標誌）+ 黃豆
+          soymilk:
+            '<svg viewBox="0 0 48 48" aria-hidden="true">' +
+            '<rect x="20" y="4.5" width="8" height="5.5" rx="1.5" fill="#c9a86a"/>' +
+            '<path d="M20 10h8v3.5c4.2 2.2 6.5 5.6 6.5 10.5v14.5a4.5 4.5 0 0 1-4.5 4.5H18a4.5 4.5 0 0 1-4.5-4.5V24c0-4.9 2.3-8.3 6.5-10.5Z" fill="#fdf8ec" stroke="#d9c391" stroke-width="1.6" stroke-linejoin="round"/>' +
+            '<path d="M13.5 29h21v9.5a4.5 4.5 0 0 1-4.5 4.5H18a4.5 4.5 0 0 1-4.5-4.5Z" fill="#e3d2a6"/>' +
+            '<ellipse cx="24" cy="34.5" rx="3" ry="4.1" transform="rotate(24 24 34.5)" fill="#fdf6e3"/>' +
+            '<path d="M17.5 17.5c-1.2 2.2-1.8 4.8-1.8 8" fill="none" stroke="#efe0bd" stroke-width="2.4" stroke-linecap="round"/>' +
+            '<ellipse cx="9.5" cy="42.5" rx="3.6" ry="2.8" transform="rotate(-24 9.5 42.5)" fill="#e8cf9a" stroke="#c9a86a" stroke-width="1.2"/>' +
+            '<ellipse cx="39" cy="43" rx="3.4" ry="2.6" transform="rotate(20 39 43)" fill="#e8cf9a" stroke="#c9a86a" stroke-width="1.2"/>' +
+            "</svg>"
+        };
+
+        // 依目前食譜重建材料列（圓類四列、豆花三列，單位各自標示）
+        function buildRows() {
+          listEl.innerHTML = "";
+          inputs = {};
+          fields = {};
+          sugarRatioEl = null;
+          sugarMinusBtn = null;
+          sugarPlusBtn = null;
+          recipe().ingredients.forEach(function (ing) {
+            var row = document.createElement("div");
+            row.className = "ingredient";
+            row.innerHTML =
+              '<span class="ing-icon" aria-hidden="true"></span>' +
+              '<div class="meta">' +
+              '<div class="name"></div>' +
+              '<div class="note"></div>' +
+              "</div>" +
+              '<div class="field">' +
+              '<input type="number" inputmode="decimal" min="0" step="any" />' +
+              '<span class="unit"></span>' +
+              "</div>";
+            var iconEl = row.querySelector(".ing-icon");
+            iconEl.classList.add("c" + ing.color);
+            iconEl.innerHTML = ICONS[ing.icon];
+            row.querySelector(".name").textContent = ing.name;
+            setChunked(row.querySelector(".note"), ing.note || "");
+            row.querySelector(".unit").textContent = ing.unit;
+            var input = row.querySelector("input");
+            input.setAttribute(
+              "aria-label",
+              ing.name + "（" + (ing.unit === "g" ? "公克" : ing.unit) + "）"
+            );
+            // 圓類的細砂糖下方加比例調整器：佔總重量 [－] 8% [＋]
+            if (recipe().isRound && ing.id === "sugar") {
+              row.classList.add("has-adjust");
+              var adjust = document.createElement("div");
+              adjust.className = "sugar-adjust";
+              adjust.innerHTML =
+                '<span class="sugar-adjust-label">佔總重量</span>' +
+                '<span class="stepper" role="group" aria-label="調整細砂糖佔總重量比例">' +
+                '<button type="button" class="stepper-btn" data-sugar-step="-1" aria-label="細砂糖比例減少 0.5%">−</button>' +
+                '<span class="sugar-ratio" aria-live="polite"></span>' +
+                '<button type="button" class="stepper-btn" data-sugar-step="1" aria-label="細砂糖比例增加 0.5%">＋</button>' +
+                "</span>";
+              row.appendChild(adjust);
+              sugarRatioEl = adjust.querySelector(".sugar-ratio");
+              sugarMinusBtn = adjust.querySelector('[data-sugar-step="-1"]');
+              sugarPlusBtn = adjust.querySelector('[data-sugar-step="1"]');
+              sugarMinusBtn.addEventListener("click", function () {
+                adjustSugar(-1);
+              });
+              sugarPlusBtn.addEventListener("click", function () {
+                adjustSugar(1);
+              });
+            }
+            listEl.appendChild(row);
+            inputs[ing.id] = input;
+            fields[ing.id] = row.querySelector(".field");
+            input.addEventListener("input", function () {
+              handleInput(ing.id, fields[ing.id]);
+            });
+            input.addEventListener("blur", function () {
+              clearInvalid();
+              setHint(recipe().hint, false);
+              render(null); // 離開欄位後統一格式化為小數點後 1 位（含還原無效輸入）
+            });
+            input.addEventListener("focus", function () {
+              input.select();
+            });
+          });
+        }
+
+        function buildBar() {
+          var r = recipe();
+          barEl.innerHTML = "";
+          barSegs = [];
+          r.ingredients.forEach(function (ing) {
+            var seg = document.createElement("span");
+            seg.style.background = "var(--c-" + ing.color + ")";
+            barEl.appendChild(seg);
+            barSegs.push(seg);
+          });
+        }
+
+        // 目前倍率下的總重：圓類依目前糖比例反推（非糖材料不變），豆花照原比例
+        function currentTotal(factor) {
+          var r = recipe();
+          if (r.isRound) {
+            return (r.nonSugar * factor) / (1 - getSugarPercent() / 100);
+          }
+          return r.total * factor;
+        }
+
+        function currentAmounts() {
+          var amounts = {};
+          var factor = getFactor();
+          recipe().ingredients.forEach(function (ing) {
+            amounts[ing.id] = ing.base * factor;
+          });
+          if (recipe().isRound) {
+            // 糖量依目前比例：總重 × 糖比例（主食材與兩種粉維持 base × 倍率）
+            amounts.sugar = currentTotal(factor) * (getSugarPercent() / 100);
+          }
+          return amounts;
+        }
+
+        // 某欄位在 1 倍時的值（依目前糖比例），輸入換算倍率時用
+        function effectiveBase(sourceId) {
+          var r = recipe();
+          if (sourceId === "total") return currentTotal(1);
+          if (r.isRound && sourceId === "sugar") {
+            var ratio = getSugarPercent() / 100;
+            return (r.nonSugar * ratio) / (1 - ratio);
+          }
+          return ingredientById(sourceId).base;
+        }
+
+        // 把目前 factor 反映到畫面；exceptId 是使用者正在輸入的欄位，不覆寫以免打斷打字
+        function render(exceptId) {
+          var amounts = currentAmounts();
+          var factor = getFactor();
+          var total = currentTotal(factor);
+          recipe().ingredients.forEach(function (ing, index) {
+            if (ing.id !== exceptId) inputs[ing.id].value = fmt(amounts[ing.id]);
+            fitInput(inputs[ing.id], 1.3);
+            if (barSegs[index]) {
+              barSegs[index].style.width =
+                total > 0 ? (amounts[ing.id] / total) * 100 + "%" : "0%";
+            }
+          });
+          if (exceptId !== "total") totalInput.value = fmt(total);
+          fitInput(totalInput, 1.45);
+          factorValueEl.textContent = factor.toFixed(2) + "×";
+          if (sugarRatioEl) {
+            var percent = getSugarPercent();
+            sugarRatioEl.textContent = fmtPercent(percent);
+            sugarMinusBtn.disabled = percent <= SUGAR_MIN_PERCENT;
+            sugarPlusBtn.disabled = percent >= SUGAR_MAX_PERCENT;
+          }
+          chips.forEach(function (chip) {
+            var chipFactor = parseFloat(chip.getAttribute("data-factor"));
+            chip.setAttribute(
+              "aria-pressed",
+              Math.abs(chipFactor - factor) < 0.0001 ? "true" : "false"
+            );
+          });
+        }
+
+        function setHint(message, isError) {
+          setChunked(hintEl, message);
+          hintEl.classList.toggle("error", !!isError);
+        }
+
+        function clearInvalid() {
+          totalField.classList.remove("invalid");
+          recipe().ingredients.forEach(function (ing) {
+            fields[ing.id].classList.remove("invalid");
+          });
+        }
+
+        // 步驟可以是純文字，或 { parts: [...] }（red: true 的片段以紅字顯示、bold: true 以粗體顯示，
+        // sub 是該步驟底下的小註）；alert: true 是步驟之間的提醒、
+        // note: true 是步驟之間的註解，兩者都不佔步驟編號
+        function stepPlainText(step) {
+          if (typeof step === "string") return plainText(step);
+          if (step.note) return step.label + plainText(step.body);
+          return plainText(
+            step.parts.map(function (part) { return part.t; }).join("")
+          );
+        }
+        function renderStep(step) {
+          var li = document.createElement("li");
+          if (typeof step === "string") {
+            appendChunked(li, step);
+            return li;
+          }
+          if (step.note) {
+            li.className = "step-note";
+            appendChunked(li, [
+              { t: step.label, bold: true },
+              { t: step.body }
+            ]);
+            return li;
+          }
+          if (step.alert) li.className = "step-alert";
+          appendChunked(li, step.parts);
+          if (step.sub) {
+            var sub = document.createElement("span");
+            sub.className = "step-sub";
+            appendChunked(sub, step.sub);
+            li.appendChild(sub);
+          }
+          return li;
+        }
+
+        // 切換食譜：更新標題、主題色、材料列、組成條、做法與註解
+        function applyRecipe() {
+          var r = recipe();
+          document.body.setAttribute("data-recipe", currentId);
+          document.title = "食譜 · " + r.title;
+          titleEl.textContent = r.title;
+          setChunked(introEl, r.intro);
+          targetTitleEl.textContent = r.totalLabel;
+          totalUnitEl.textContent = r.totalUnit;
+          totalInput.setAttribute(
+            "aria-label",
+            r.totalLabel + (r.totalUnit === "g" ? "（公克）" : "")
+          );
+          tabs.forEach(function (tab) {
+            tab.setAttribute(
+              "aria-pressed",
+              tab.getAttribute("data-recipe-btn") === currentId ? "true" : "false"
+            );
+          });
+          if (r.steps) {
+            stepsListEl.innerHTML = "";
+            r.steps.forEach(function (step) {
+              stepsListEl.appendChild(renderStep(step));
+            });
+            stepsCardEl.hidden = false;
+          } else {
+            stepsCardEl.hidden = true;
+          }
+          setChunked(noteTextEl, [
+            { t: r.noteLabel, bold: true },
+            { t: r.noteBody }
+          ]);
+          makeNoteEl.hidden = !!r.hideBottomNote;
+          buildRows();
+          buildBar();
+          clearInvalid();
+          setHint(r.hint, false);
+          render(null);
+        }
+
+        tabs.forEach(function (tab) {
+          tab.addEventListener("click", function () {
+            var id = tab.getAttribute("data-recipe-btn");
+            if (id === currentId) return;
+            currentId = id;
+            applyRecipe();
+          });
+        });
+
+        // 使用者在某欄位輸入：換算 factor 並更新其他欄位。
+        // 圓類的換算基準依目前糖比例（effectiveBase），所以改總重量或任一
+        // 材料量時，都照目前的糖比例反推。
+        function handleInput(sourceId, fieldEl) {
+          var input = sourceId === "total" ? totalInput : inputs[sourceId];
+          fitInput(input, sourceId === "total" ? 1.45 : 1.3);
+          var raw = input.value.trim();
+          var value = parseFloat(raw);
+          if (raw === "" || !isFinite(value) || value <= 0) {
+            fieldEl.classList.add("invalid");
+            setHint("請輸入|大於 0 的|數字，|其他材料|會再|自動換算。", true);
+            return;
+          }
+          clearInvalid();
+          setHint(recipe().hint, false);
+          if (recipe().isRound && sourceId === "sugar" && getSugarPercent() === 0) {
+            // 糖比例為 0% 時直接輸入糖克數：其他材料不變，
+            // 把糖量換成最接近的 0.5% 比例（離開欄位後糖量會對齊該比例）
+            var nonSugarNow = recipe().nonSugar * getFactor();
+            var percent = (value / (nonSugarNow + value)) * 100;
+            setSugarPercent(
+              Math.round(percent / SUGAR_STEP_PERCENT) * SUGAR_STEP_PERCENT
+            );
+            render(sourceId);
+            return;
+          }
+          setFactor(value / effectiveBase(sourceId));
+          render(sourceId);
+        }
+
+        // 調整糖比例：倍率不變（主食材與兩種粉的量不變），
+        // 只重新計算細砂糖克數與總重量
+        function adjustSugar(direction) {
+          var next =
+            Math.round(
+              (getSugarPercent() + direction * SUGAR_STEP_PERCENT) /
+                SUGAR_STEP_PERCENT
+            ) * SUGAR_STEP_PERCENT;
+          setSugarPercent(next);
+          clearInvalid();
+          setHint(recipe().hint, false);
+          render(null);
+        }
+
+        totalInput.addEventListener("input", function () {
+          handleInput("total", totalField);
+        });
+        totalInput.addEventListener("blur", function () {
+          clearInvalid();
+          setHint(recipe().hint, false);
+          render(null);
+        });
+        totalInput.addEventListener("focus", function () {
+          totalInput.select();
+        });
+
+        chips.forEach(function (chip) {
+          chip.addEventListener("click", function () {
+            setFactor(parseFloat(chip.getAttribute("data-factor")));
+            clearInvalid();
+            setHint(recipe().hint, false);
+            render(null);
+          });
+        });
+
+        document.getElementById("btn-reset").addEventListener("click", function () {
+          setFactor(1);
+          if (recipe().isRound) setSugarPercent(SUGAR_DEFAULT_PERCENT);
+          clearInvalid();
+          setHint(recipe().hint, false);
+          render(null);
+          showToast("已回到|" + recipe().title + "|基準配方");
+        });
+
+        // ---------- 複製 ----------
+        var toastTimer = null;
+        function showToast(message) {
+          setChunked(toastEl, message);
+          toastEl.classList.add("show");
+          if (toastTimer) clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () {
+            toastEl.classList.remove("show");
+          }, 2200);
+        }
+
+        function recipeText() {
+          var r = recipe();
+          var amounts = currentAmounts();
+          var factor = getFactor();
+          var lines = [
+            r.title + "配方（" + r.totalLabel + " " + fmt(currentTotal(factor)) +
+              (r.totalUnit ? " " + r.totalUnit : "") +
+              "，基準 " + factor.toFixed(2) + " 倍）"
+          ];
+          r.ingredients.forEach(function (ing) {
+            var noteText = "";
+            if (r.isRound && ing.id === "sugar") {
+              noteText = "佔總重量 " + fmtPercent(getSugarPercent());
+            } else if (ing.note) {
+              noteText = plainText(ing.note);
+            }
+            lines.push(
+              ing.name + "：" + fmt(amounts[ing.id]) + " " + ing.unit +
+                (noteText ? "（" + noteText + "）" : "")
+            );
+          });
+          if (r.steps) {
+            lines.push("做法：");
+            var stepNo = 0;
+            r.steps.forEach(function (step) {
+              if (typeof step !== "string" && step.alert) {
+                lines.push("提醒：" + stepPlainText(step));
+              } else if (typeof step !== "string" && step.note) {
+                lines.push(stepPlainText(step));
+              } else {
+                stepNo += 1;
+                lines.push(stepNo + ". " + stepPlainText(step));
+                if (typeof step !== "string" && step.sub) {
+                  lines.push(plainText(step.sub));
+                }
+              }
+            });
+          }
+          if (!r.hideBottomNote) {
+            lines.push(r.noteLabel + plainText(r.noteBody));
+          }
+          return lines.join("\n");
+        }
+
+        function fallbackCopy(text) {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = false;
+          try {
+            ok = document.execCommand("copy");
+          } catch (e) {
+            ok = false;
+          }
+          document.body.removeChild(ta);
+          return ok;
+        }
+
+        document.getElementById("btn-copy").addEventListener("click", function () {
+          var text = recipeText();
+          function done(ok) {
+            showToast(ok ? "已複製|目前配方" : "複製失敗，|請長按|選取文字|手動複製");
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(
+              function () { done(true); },
+              function () { done(fallbackCopy(text)); }
+            );
+          } else {
+            done(fallbackCopy(text));
+          }
+        });
+
+        applyRecipe();
+      })();
+    </script>
+  </body>
+</html>
