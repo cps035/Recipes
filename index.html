@@ -104,6 +104,24 @@
         --c-4: #e0a33e;
         --shadow: 0 10px 30px rgba(80, 115, 55, 0.12);
       }
+      /* 杏仁餅乾：烤杏仁金棕色系 */
+      body[data-recipe="almond"] {
+        --bg: #f8efe0;
+        --surface: #fffdf8;
+        --surface-2: #efdcbc;
+        --ink: #3a2a18;
+        --ink-soft: #7d6850;
+        --line: #e4cfab;
+        --accent: #9c6214;
+        --accent-strong: #7f4f0e;
+        --accent-ink: #ffffff;
+        --focus: #9c6214;
+        --c-1: #c98a2e;
+        --c-2: #e8d5ae;
+        --c-3: #d9b877;
+        --c-4: #b05a3c;
+        --shadow: 0 10px 30px rgba(140, 95, 35, 0.12);
+      }
       @media (prefers-color-scheme: dark) {
         :root {
           --bg: #171120;
@@ -191,6 +209,23 @@
           --c-4: #e0a33e;
           --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
         }
+        body[data-recipe="almond"] {
+          --bg: #20180e;
+          --surface: #2d2214;
+          --surface-2: #3c2e1a;
+          --ink: #f7ecd9;
+          --ink-soft: #cbb28d;
+          --line: #57401f;
+          --accent: #e0aa4e;
+          --accent-strong: #eebd6d;
+          --accent-ink: #2c1e08;
+          --focus: #eebd6d;
+          --c-1: #d9a24a;
+          --c-2: #6b5327;
+          --c-3: #a37f3d;
+          --c-4: #c97a58;
+          --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
       }
 
       * { box-sizing: border-box; }
@@ -263,8 +298,8 @@
         background: transparent;
         color: var(--ink-soft);
         font-weight: 700;
-        font-size: 0.95rem;
-        padding: 0.55rem 0.15rem;
+        font-size: 0.92rem;
+        padding: 0.55rem 0.1rem;
         line-height: 1.25;
         overflow-wrap: break-word;
         transition: background 0.15s ease, color 0.15s ease;
@@ -377,6 +412,14 @@
         color: var(--ink-soft);
         font-size: 0.9rem;
       }
+      /* 步驟底下的紅字註解色塊（杏仁餅乾的「註：」） */
+      .steps .step-sub-alert {
+        margin-top: 0.55rem;
+        padding: 0.55rem 0.75rem;
+        border-radius: 0.7rem;
+        background: color-mix(in srgb, var(--danger) 8%, var(--surface));
+      }
+      .steps .step-sub .hl-red { font-weight: 700; }
       .hl-red {
         color: var(--danger);
         font-weight: 900;
@@ -634,6 +677,11 @@
       @media (prefers-reduced-motion: reduce) {
         * { transition: none !important; }
       }
+      /* 手機寬度六種食譜排 3×2，避免分頁字被擠到換行難讀 */
+      @media (max-width: 560px) {
+        .recipe-tabs { flex-wrap: wrap; border-radius: 1.7rem; }
+        .recipe-tab { flex: 1 1 30%; }
+      }
       @media (max-width: 380px) {
         .ingredient { gap: 0.55rem; }
         .ing-icon { width: 2.5rem; height: 2.5rem; border-radius: 0.75rem; }
@@ -653,7 +701,7 @@
         .ingredient .field { width: 7.7rem; padding: 0 0.55rem; }
         .fixed-value { width: 7.7rem; }
         .range-value { width: 7.7rem; }
-        .recipe-tab { font-size: 0.8rem; padding-left: 0; padding-right: 0; }
+        .recipe-tab { font-size: 0.82rem; padding-left: 0; padding-right: 0; }
       }
     </style>
   </head>
@@ -663,8 +711,9 @@
         <button type="button" class="recipe-tab" data-recipe-btn="douhua" aria-pressed="true">豆花</button>
         <button type="button" class="recipe-tab" data-recipe-btn="taro" aria-pressed="false">芋圓</button>
         <button type="button" class="recipe-tab" data-recipe-btn="sweet" aria-pressed="false">黃肉紅肉<wbr />地瓜圓</button>
-        <button type="button" class="recipe-tab" data-recipe-btn="purple" aria-pressed="false">紫心地瓜圓</button>
+        <button type="button" class="recipe-tab" data-recipe-btn="purple" aria-pressed="false">紫心<wbr />地瓜圓</button>
         <button type="button" class="recipe-tab" data-recipe-btn="radish" aria-pressed="false">蘿蔔糕</button>
+        <button type="button" class="recipe-tab" data-recipe-btn="almond" aria-pressed="false">杏仁<wbr />餅乾</button>
       </nav>
 
       <header class="recipe-head">
@@ -876,12 +925,69 @@
               { id: "pepper", name: "白胡椒", base: 3, unit: "g", icon: "pepper", color: 3, group: "粉漿" },
               { id: "rockSugar", name: "冰糖", base: 4, unit: "g", icon: "rocksugar", color: 4, group: "粉漿" }
             ]
+          },
+          // 杏仁餅乾基準 1 倍照原配方，總重 346 g；
+          // 每步冒號前標題粗體，「註：」以紅字色塊呈現（subAlert）
+          almond: {
+            title: "杏仁餅乾",
+            intro: "改任一種|材料的|克數，|其他會|立刻依|原比例|換算；|也可以|直接|輸入|想做的|總重量。",
+            hint: "輸入|總重量後，|六種材料|會自動|反推。",
+            totalLabel: "總重量",
+            totalUnit: "g",
+            total: 70 + 55 + 1 + 35 + 35 + 150,
+            noteLabel: "註：",
+            noteBody: "",
+            hideBottomNote: true,
+            steps: [
+              {
+                parts: [
+                  { t: "溶解二砂", bold: true },
+                  { t: "：|蛋白、|二砂、|鹽|放入|鋼盆，|輕輕|攪拌，|不要|打發起泡。|隔約| 50°C |溫水|攪拌| 1–2 分鐘，|至二砂|融化|約八成、|摸起來|無明顯|粗顆粒。" }
+                ],
+                subAlert: true,
+                sub: [
+                  { t: "註：", red: true },
+                  { t: "溫度|不可|超過| 60°C，|以免|蛋白|熟化。", red: true }
+                ]
+              },
+              {
+                parts: [
+                  { t: "拌入粉與油", bold: true },
+                  { t: "：|篩入|低筋麵粉|拌至|無粉粒；|無鹽奶油|融化|降至|約| 40°C，|分| 2 次|倒入|拌勻|至有|光澤。" }
+                ]
+              },
+              {
+                parts: [
+                  { t: "混杏仁、冷藏", bold: true },
+                  { t: "：|倒入|杏仁片|輕柔|翻拌，|每片|裹上|麵糊|不碎裂。|蓋|保鮮膜|冷藏|靜置| 30–60 分鐘。" }
+                ]
+              },
+              {
+                parts: [
+                  { t: "攤平烘烤", bold: true },
+                  { t: "：|烤盤|鋪|不沾烤布，|叉子|沾水|把杏仁糊|推開，|杏仁片|盡量|不重疊、|單層|緊密相連。|旋風烤箱| 150°C |烤| 15–18 分鐘；|層爐|上火| 160°C／下火| 140°C |烤| 15–20 分鐘，|烤至|均勻|琥珀金黃色。" }
+                ],
+                subAlert: true,
+                sub: [
+                  { t: "註：", red: true },
+                  { t: "最後| 5 分鐘|緊盯|上色，|二砂|上色快。", red: true }
+                ]
+              }
+            ],
+            ingredients: [
+              { id: "eggWhite", name: "蛋白", base: 70, unit: "g", icon: "eggwhite", color: 2 },
+              { id: "rawSugar", name: "二砂", base: 55, unit: "g", icon: "rawsugar", color: 4 },
+              { id: "salt", name: "鹽", base: 1, unit: "g", icon: "salt", color: 3 },
+              { id: "flour", name: "過篩低筋麵粉", base: 35, unit: "g", icon: "flour", color: 2 },
+              { id: "butter", name: "無鹽奶油", base: 35, unit: "g", icon: "butter", color: 4 },
+              { id: "almondSlice", name: "杏仁片", base: 150, unit: "g", icon: "almond", color: 1 }
+            ]
           }
         };
 
         var currentId = "douhua";
         // 每種食譜各自記住目前倍率，切換回來時不重置
-        var factors = { taro: 1, sweet: 1, purple: 1, douhua: 1, radish: 1 };
+        var factors = { taro: 1, sweet: 1, purple: 1, douhua: 1, radish: 1, almond: 1 };
         function recipe() { return RECIPES[currentId]; }
         function getFactor() { return factors[currentId]; }
         function setFactor(v) { factors[currentId] = v; }
@@ -1172,6 +1278,56 @@
             "</g>" +
             '<path d="M39.5 6l1.4 3 3 1.4-3 1.4-1.4 3-1.4-3-3-1.4 3-1.4Z" fill="#f2c14e"/>' +
             '<g fill="#e3c98f"><circle cx="9" cy="43" r="1.4"/><circle cx="40" cy="42" r="1.4"/></g>' +
+            "</svg>",
+          // 蛋白：蛋殼＋碗中蛋白
+          eggwhite:
+            '<svg viewBox="0 0 48 48" aria-hidden="true">' +
+            '<path d="M13.5 7.5c5.2-3 11.2-.2 12.4 5.2l-3.2 2-2.4-2.6-2.6 2.6-2.4-2.6-2.6 1.8c-1.4-2.2-1-5 .8-6.4Z" fill="#fdf6e3" stroke="#d9bd93" stroke-width="1.5" stroke-linejoin="round"/>' +
+            '<path d="M32.5 13.5c1.6 2 3 3.8 3 5.4a3 3 0 1 1-6 0c0-1.6 1.4-3.4 3-5.4Z" fill="#cfe6f5" stroke="#9fc6e0" stroke-width="1.3"/>' +
+            '<path d="M8 28h32c0 7.6-6.5 12.5-16 12.5S8 35.6 8 28Z" fill="#eef4f8" stroke="#9db4c6" stroke-width="1.6" stroke-linejoin="round"/>' +
+            '<ellipse cx="24" cy="28" rx="16" ry="3.6" fill="#ffffff" stroke="#c9d8e4" stroke-width="1.3"/>' +
+            '<ellipse cx="20" cy="27.6" rx="6" ry="1.7" fill="#eaf4fb"/>' +
+            '<path d="M14.5 34.5c2.2 2 5.4 3.2 9.5 3.2" fill="none" stroke="#d3e2ec" stroke-width="2.2" stroke-linecap="round"/>' +
+            "</svg>",
+          // 二砂：碗中琥珀色粗砂糖粒
+          rawsugar:
+            '<svg viewBox="0 0 48 48" aria-hidden="true">' +
+            '<path d="M12.5 29.5c1.8-7.6 6.4-11.5 11.5-11.5s9.7 3.9 11.5 11.5Z" fill="#d99a4e"/>' +
+            '<g fill="#b5762e"><circle cx="19" cy="25" r="1.3"/><circle cx="26.5" cy="21.5" r="1.2"/><circle cx="30.5" cy="26.5" r="1.3"/><circle cx="23" cy="27.5" r="1.1"/></g>' +
+            '<g fill="#f2c98a"><circle cx="22" cy="22.5" r="1.1"/><circle cx="29" cy="24" r="1"/><circle cx="17" cy="27.5" r="1"/></g>' +
+            '<path d="M7 29.5h34c-.8 6.8-6.6 11.5-17 11.5S7.8 36.3 7 29.5Z" fill="#fff6df" stroke="#c98a2e" stroke-width="1.6" stroke-linejoin="round"/>' +
+            '<path d="M38.5 7l1.4 3 3 1.4-3 1.4-1.4 3-1.4-3-3-1.4 3-1.4Z" fill="#f2c14e"/>' +
+            "</svg>",
+          // 低筋麵粉：粉包（麥穗標誌）+ 白粉堆
+          flour:
+            '<svg viewBox="0 0 48 48" aria-hidden="true">' +
+            '<rect x="15" y="6" width="21" height="34" rx="3" fill="#fdf8ec" stroke="#c9a86a" stroke-width="1.6"/>' +
+            '<path d="M15 12.5h21" stroke="#c9a86a" stroke-width="1.6"/>' +
+            '<path d="M20 6v6.5M25.5 6v6.5M31 6v6.5" stroke="#c9a86a" stroke-width="1.3"/>' +
+            '<path d="M25.5 34c0-7 .6-12 2-16" fill="none" stroke="#b98a2e" stroke-width="1.8" stroke-linecap="round"/>' +
+            '<g fill="#e8c15a" stroke="#c49a35" stroke-width="1"><ellipse cx="23.2" cy="21.5" rx="2" ry="3.2" transform="rotate(-28 23.2 21.5)"/><ellipse cx="29.8" cy="20.5" rx="2" ry="3.2" transform="rotate(28 29.8 20.5)"/><ellipse cx="23.6" cy="27.5" rx="2" ry="3.2" transform="rotate(-28 23.6 27.5)"/><ellipse cx="29.4" cy="26.5" rx="2" ry="3.2" transform="rotate(28 29.4 26.5)"/></g>' +
+            '<path d="M6 44c1-5.2 5.2-8.4 10.5-8.4S25.8 38.8 27 44Z" fill="#ffffff" stroke="#d8d2c8" stroke-width="1.3"/>' +
+            "</svg>",
+          // 無鹽奶油：碟上奶油塊
+          butter:
+            '<svg viewBox="0 0 48 48" aria-hidden="true">' +
+            '<ellipse cx="24" cy="38.5" rx="17" ry="4.5" fill="#eef4f8" stroke="#9db4c6" stroke-width="1.5"/>' +
+            '<g stroke="#d9a13c" stroke-width="1.5" stroke-linejoin="round">' +
+            '<path d="M14 22l5-5h17l-5 5Z" fill="#fbe38e"/>' +
+            '<path d="M14 22h17v11H14Z" fill="#f6cf5f"/>' +
+            '<path d="M31 22l5-5v11l-5 5Z" fill="#eab54a"/>' +
+            "</g>" +
+            '<path d="M20.5 22v11" stroke="#e0aa3e" stroke-width="1.5"/>' +
+            '<path d="M17 25.5h4" stroke="#fbe38e" stroke-width="2.2" stroke-linecap="round"/>' +
+            '<path d="M40 6.5l1.3 2.8 2.8 1.3-2.8 1.3L40 14.7l-1.3-2.8-2.8-1.3 2.8-1.3Z" fill="#f2c14e"/>' +
+            "</svg>",
+          // 杏仁片：重疊的杏仁薄片
+          almond:
+            '<svg viewBox="0 0 48 48" aria-hidden="true">' +
+            '<ellipse cx="17.5" cy="19.5" rx="7" ry="11" transform="rotate(-24 17.5 19.5)" fill="#f3ddba" stroke="#b5762e" stroke-width="1.6"/>' +
+            '<ellipse cx="30.5" cy="18" rx="7" ry="11" transform="rotate(20 30.5 18)" fill="#f7e8cf" stroke="#b5762e" stroke-width="1.6"/>' +
+            '<ellipse cx="24" cy="31.5" rx="7.5" ry="11.5" transform="rotate(-6 24 31.5)" fill="#fbf0da" stroke="#b5762e" stroke-width="1.6"/>' +
+            '<path d="M24 23c1.8 4.5 1.8 10 0 15M30.5 11c1.4 3.8 1.2 8.2-.6 12" fill="none" stroke="#e3c491" stroke-width="1.8" stroke-linecap="round"/>' +
             "</svg>"
         };
 
@@ -1340,7 +1496,7 @@
           appendChunked(li, step.parts);
           if (step.sub) {
             var sub = document.createElement("span");
-            sub.className = "step-sub";
+            sub.className = "step-sub" + (step.subAlert ? " step-sub-alert" : "");
             appendChunked(sub, step.sub);
             li.appendChild(sub);
           }
@@ -1502,7 +1658,13 @@
                 stepNo += 1;
                 lines.push(stepNo + ". " + stepPlainText(step));
                 if (typeof step !== "string" && step.sub) {
-                  lines.push(plainText(step.sub));
+                  lines.push(
+                    plainText(
+                      typeof step.sub === "string"
+                        ? step.sub
+                        : step.sub.map(function (part) { return part.t; }).join("")
+                    )
+                  );
                 }
               }
             });
